@@ -5859,6 +5859,36 @@ async function createWasm() {
   		qosWebTransportState.onOpen = callback;
   	}
 
+  function _VoiceMemory_CopyText(textPtr) {
+      var text = UTF8ToString(textPtr);
+      var ok = 0;
+      try {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "readonly");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        area.style.top = "0";
+        area.style.fontSize = "16px";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        ok = document.execCommand("copy") ? 1 : 0;
+        document.body.removeChild(area);
+      } catch (error) {
+        ok = 0;
+      }
+  
+      try {
+        if (ok === 0 && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text);
+        }
+      } catch (error) {}
+  
+      return ok;
+    }
+
   function _VoiceMemory_InstallAudioUnlock() {
       if (window.__voiceMemoryAudioUnlock) {
         return;
@@ -18810,6 +18840,8 @@ var wasmImports = {
   QosWebTransportSetOnError: _QosWebTransportSetOnError,
   /** @export */
   QosWebTransportSetOnOpen: _QosWebTransportSetOnOpen,
+  /** @export */
+  VoiceMemory_CopyText: _VoiceMemory_CopyText,
   /** @export */
   VoiceMemory_InstallAudioUnlock: _VoiceMemory_InstallAudioUnlock,
   /** @export */
